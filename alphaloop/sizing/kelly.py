@@ -27,7 +27,7 @@ def _rolling_kelly(rets: pd.Series, lookback: int) -> pd.Series:
         payoff = wins.mean() / abs(losses.mean())
         if payoff == 0:
             return 0.0
-        return win_rate - (1 - win_rate) / payoff
+        return float(win_rate - (1 - win_rate) / payoff)
 
     return rets.rolling(lookback).apply(kelly, raw=True)
 

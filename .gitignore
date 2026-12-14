@@ -17,6 +17,9 @@ htmlcov/
 .env.*
 cache/
 journal/
+!/alphaloop/journal/
+/alphaloop/journal/*
+!/alphaloop/journal/*.py
 state/
 *.log
 

@@ -56,3 +56,25 @@ def test_full_dotted_name_fallback():
     frame = pd.DataFrame({"onchain.mvrv": [1, 2, 3]})
     result = evaluate_signal("onchain_mvrv > 1", frame)
     assert list(result) == [False, True, True]
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "close.shift(-1)",
+        "close.diff(periods=-2)",
+        "close.pct_change(1 - 2)",
+        "close.rolling(3, center=True).mean()",
+        "close.rolling(3, 1, True).mean()",
+    ],
+)
+def test_future_bars_rejected(frame, expr):
+    with pytest.raises(SignalExpressionError, match="future"):
+        evaluate_signal(expr, frame)
+
+
+def test_trailing_changes_preserve_history(frame):
+    expr = "close.shift(1).diff().rolling(2).mean()"
+    pd.testing.assert_series_equal(
+        evaluate_signal(expr, frame).iloc[:6], evaluate_signal(expr, frame.iloc[:6])
+    )

@@ -150,6 +150,15 @@ class _Evaluator(ast.NodeVisitor):
         method = getattr(target, node.func.attr)
         args = [self.visit(a) for a in node.args]
         kwargs = {kw.arg: self.visit(kw.value) for kw in node.keywords if kw.arg}
+        # Check evaluated arguments so arithmetic cannot hide a negative lag.
+        if node.func.attr in {"shift", "diff", "pct_change"}:
+            periods = args[0] if args else kwargs.get("periods", 1)
+            if not isinstance(periods, int) or periods < 0:
+                raise SignalExpressionError("use a nonnegative integer lag to avoid future data")
+        if node.func.attr == "rolling":
+            center = args[2] if len(args) > 2 else kwargs.get("center", False)
+            if center is not False:
+                raise SignalExpressionError("centered windows can include future data")
         return method(*args, **kwargs)
 
     def visit_Attribute(self, node: ast.Attribute) -> Any:

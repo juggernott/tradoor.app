@@ -1,4 +1,4 @@
-# Alphaloop
+# Tradoor.app · Alphaloop
 
 *where most alpha goes to die.*
 
@@ -15,12 +15,38 @@ Two surfaces: a CLI (`alphaloop`), and an agent plugin
 other agent can drive the same loop directly, under the same
 confirmation rules a human gets.
 
+## Try a backtest offline
+
+Alphaloop is the Python package and CLI in the Tradoor.app repository.
+From a checkout with Python 3.11 or 3.12, run the following in a virtual environment.
+
 ```bash
-pip install -e ".[dev,vectorbt]"
+python -m pip install .
+python examples/offline_momentum.py
+```
+
+The [four-day example](examples/offline_momentum.py) uses synthetic BTC and
+ETH prices. No API keys, downloads of market data or orders are involved.
+The first day has no signal. Opening the long/short pair costs 0.10%.
+On each of the next two days the previous winner reverses, losing 5%,
+and switching sides costs another 0.20%. The script checks every return.
+
+This example checks timing and costs. It makes no claim about real returns.
+Negative lags and centered windows are rejected. Other expressions, such
+as a mean over the full series, can still leak future information. Check
+that appending new bars leaves earlier signals unchanged.
+
+## Research with external data
+
+The following example needs network access and a configured LLM provider
+for compilation. Review the generated YAML before running it.
+
+```bash
+pip install -e ".[dev,vectorbt,llm]"
 alphaloop doctor
 alphaloop compile "BTC momentum: price above its 20-period mean predicts \
 the next few hours" --out examples/my_idea.yaml
-alphaloop run examples/my_idea.yaml --yes
+alphaloop run examples/my_idea.yaml
 alphaloop journal
 ```
 
@@ -35,10 +61,9 @@ gate reports deflated Sharpe everywhere plain Sharpe would normally go.
 
 ## Everything is optional except the free path
 
-The only hard dependency is `ccxt` (free, no key, real OHLCV data) — that's
-enough to compile ideas, run cross-sectional backtests, validate them, and
-build a journal of what killed what. Nothing else is required to use
-Alphaloop purely as an alpha-generation and idea-triage tool:
+The base install includes pandas, ccxt and the other dependencies in
+`pyproject.toml`. Public OHLCV research needs no trading key. Optional
+integrations have their own requirements.
 
 - **Paid data adapters** (`elfa`, `nansen`, `cryptoquant`, `glassnode`) are
   never imported until you name them in `--adapter` or a spec's

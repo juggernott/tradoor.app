@@ -87,3 +87,20 @@ def test_costs_reduce_returns_vs_zero_cost(timeseries_spec, resolver, mock_regis
     low_cost_result = engine.run(low_cost_spec, data)
 
     assert high_cost_result.equity.iloc[-1] <= low_cost_result.equity.iloc[-1]
+
+
+def test_initial_allocation_costs_match_trades(crosssectional_spec, mock_registry):
+    import pandas as pd
+
+    spec = crosssectional_spec
+    spec = spec.model_copy(update={"signals": spec.signals.model_copy(update={"score": "close"})})
+    index = pd.MultiIndex.from_product(
+        [pd.date_range("2024-01-01", periods=2, freq="h"), spec.universe.symbols],
+        names=["ts", "symbol"],
+    )
+    data = pd.DataFrame({"price.ohlcv.close": [1.0, 2.0, 3.0, 4.0] * 2}, index=index)
+    result = VectorbtEngine(registry=mock_registry).run(spec, data)
+    turnover = result.trades["weight_change"].abs().sum()
+    assert turnover > 0
+    cost = turnover * (spec.costs.fee_bps + spec.costs.slippage_bps) / 10_000
+    assert result.returns.tolist() == pytest.approx([-cost, 0.0])

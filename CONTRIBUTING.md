@@ -3,11 +3,14 @@
 ## Setup
 
 ```bash
-git clone <this repo>
-cd alphaloop
+git clone https://github.com/juggernott/tradoor.app.git
+cd tradoor.app
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,vectorbt]"
+pip install -e ".[dev,vectorbt,hyperliquid]"
 pre-commit install
+python examples/offline_momentum.py
+ruff check .
+mypy alphaloop
 pytest
 ```
 

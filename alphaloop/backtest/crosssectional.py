@@ -76,7 +76,9 @@ def run_crosssectional(
 
     gross_returns = (weights.shift(1).fillna(0.0) * returns_df).sum(axis=1)
 
-    turnover = weights.diff().abs().sum(axis=1).fillna(0.0)
+    # Start flat. Charge the same opening trades that appear in the ledger.
+    changes = weights - weights.shift(1, fill_value=0.0)
+    turnover = changes.abs().sum(axis=1)
     trade_notional = turnover  # weights are already fractions of equity==1
     cost_drag = apply_trade_costs(trade_notional, spec.costs)
 
@@ -93,8 +95,7 @@ def run_crosssectional(
     equity = (1 + net_returns).cumprod()
     exposure = weights.abs().sum(axis=1)
 
-    trades = weights.diff().fillna(weights.iloc[0] if len(weights) else pd.Series(dtype=float))
-    trades = trades[(trades != 0).any(axis=1)].stack().reset_index()
+    trades = changes[(changes != 0).any(axis=1)].stack().reset_index()
     trades.columns = ["ts", "symbol", "weight_change"]
 
     positions = weights.stack().reset_index()

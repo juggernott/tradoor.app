@@ -73,3 +73,21 @@ def test_bundle_verify_fails_on_tamper(tmp_path, timeseries_spec, mock_registry)
             dst.writestr(item, data)
 
     assert not verify_bundle(tampered)
+
+
+def test_export_omits_local_files_and_detects_missing_members(tmp_path):
+    from zipfile import ZipFile
+
+    run = tmp_path / "run"
+    run.mkdir()
+    for name in ("spec.yaml", "grade", "verdict", "scorecard.md", "equity_curve.png", "idea.txt"):
+        (run / name).write_text("fixture")
+    bundle = export_bundle(run)
+    assert verify_bundle(bundle)
+    partial = tmp_path / "partial.zip"
+    with ZipFile(bundle) as src, ZipFile(partial, "w") as dst:
+        assert "idea.txt" not in src.namelist()
+        for name in src.namelist():
+            if name != "grade":
+                dst.writestr(name, src.read(name))
+    assert not verify_bundle(partial)

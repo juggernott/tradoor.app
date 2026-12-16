@@ -1,0 +1,43 @@
+name: Publish Alphaloop v0.1.0
+on:
+  push:
+    branches: [release/publish-alphaloop-0.1.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'juggernott/tradoor.app' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish the tested main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET: 437eca98742e2935487762542aac1538034c3512
+        run: |
+          set -eu
+          test "$(gh api "repos/$GH_REPO/git/commits/$TARGET" --jq .tree.sha)" = 3b076d05de1611d50b42578d9153749c5a418025
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$TARGET"
+          if gh api "repos/$GH_REPO/git/ref/tags/v0.1.0" >/dev/null 2>&1; then
+            echo "Tag already exists. Leaving it unchanged."
+            exit 1
+          fi
+          cat > notes.md <<'NOTES'
+          Alphaloop is the Python research toolkit in Tradoor.app. This release includes a local research journal, checksummed exports, opening trade costs and checks against negative lags and centered windows.
+
+          ## Try the offline example
+
+          Unpack the source archive, enter the project folder and run these commands in a Python 3.11 or 3.12 virtual environment.
+
+          ```sh
+          python -m pip install .
+          python examples/offline_momentum.py
+          ```
+
+          The synthetic BTC/ETH example checks four daily returns against hand calculations. No account or trading keys are required. These are simulated results. Full-series aggregations can still introduce look-ahead bias.
+
+          [Changes in PR #2](https://github.com/juggernott/tradoor.app/pull/2) · [Test results](https://github.com/juggernott/tradoor.app/actions/runs/49246993510)
+          NOTES
+          gh release create v0.1.0 --target "$TARGET" --title "Tradoor.app · Alphaloop v0.1.0" --notes-file notes.md
+          gh release view v0.1.0 --json url,tagName,isDraft

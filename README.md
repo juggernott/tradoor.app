@@ -2,6 +2,12 @@
 
 *where most alpha goes to die.*
 
+**Can you spot the impossible backtest?** Two models trade the same four synthetic BTC/ETH prices. One appears to win every day. A single timing mistake explains the difference.
+
+[Open in Colab](https://colab.research.google.com/github/juggernott/tradoor.app/blob/main/examples/timing.ipynb) · [Read the notebook](examples/timing.ipynb) · [Report your result](https://github.com/juggernott/tradoor.app/issues/new?template=first-run.md)
+
+The first exercise uses standard Python. No exchange account or keys needed. If the example helps you audit a strategy, a GitHub star helps other researchers find it.
+
 Alphaloop is an open-source (MIT) agentic research loop for crypto quants.
 It takes a natural-language trading idea, compiles it into a typed
 `StrategySpec`, resolves the features it needs from pluggable data
